@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Job Portal</title>
+
+    <style>
+        body{
+            margin:0;
+            font-family:'Poppins',sans-serif;
+            background: linear-gradient(-45deg,#0f172a,#1e293b,#0ea5e9,#020617);
+            background-size:400% 400%;
+            animation:bg 10s infinite alternate;
+            color:white;
+        }
+        @keyframes bg{
+            0%{background-position:0% 50%;}
+            100%{background-position:100% 50%;}
+        }
+
+        /* NAVBAR */
+        .navbar{
+            display:flex;
+            justify-content:space-between;
+            padding:15px 40px;
+            background:rgba(0,0,0,0.6);
+        }
+        .navbar a{
+            color:white;
+            text-decoration:none;
+            margin-right:20px;
+            cursor:pointer;
+        }
+
+        /* SEARCH */
+        .search{
+            text-align:center;
+            margin:20px;
+        }
+        .search input{
+            width:40%;
+            padding:12px;
+            border:none;
+            border-radius:5px;
+        }
+
+        /* CARDS */
+        .container{
+            display:flex;
+            flex-wrap:wrap;
+            gap:20px;
+            padding:20px;
+        }
+        .job-card{
+            background:rgba(255,255,255,0.1);
+            border-radius:10px;
+            width:300px;
+            padding:15px;
+            transition:0.3s;
+        }
+        .job-card:hover{
+            transform:translateY(-10px) scale(1.05);
+            background:#1e293b;
+        }
+        .job-title{font-size:18px;}
+        .company-name{color:#ccc;}
+
+        button{
+            margin-top:10px;
+            padding:8px;
+            border:none;
+            background:#00d4ff;
+            cursor:pointer;
+        }
+
+        /* POPUP */
+        .popup{
+            position:fixed;
+            top:50%;
+            left:50%;
+            transform:translate(-50%,-50%) scale(0);
+            background:white;
+            color:black;
+            padding:20px;
+            border-radius:10px;
+            width:300px;
+            transition:0.3s;
+        }
+        .popup.active{
+            transform:translate(-50%,-50%) scale(1);
+        }
+        .popup input{
+            width:100%;
+            padding:10px;
+            margin:5px 0;
+        }
+
+        /* FOOTER */
+        footer{
+            text-align:center;
+            padding:20px;
+            background:black;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div>
+        <a onclick="goHome()">Home</a>
+    </div>
+    <div>
+        <a onclick="logout()">Logout</a>
+    </div>
+</div>
+
+<!-- SEARCH -->
+<div class="search">
+    <input type="text" id="search" placeholder="Search jobs..." onkeyup="searchJobs()">
+</div>
+
+<h2 style="text-align:center;">Available Jobs</h2>
+
+<!-- JOB CARDS -->
+<div id="jobs" class="container"></div>
+
+<!-- APPLY FORM -->
+<div class="popup" id="popup">
+    <h3>Apply Job</h3>
+    <input placeholder="Your Name">
+    <input placeholder="Email">
+    <input placeholder="Phone">
+    <input placeholder="Resume Link">
+    <button onclick="submitForm()">Submit</button>
+    <button onclick="closeForm()">Close</button>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <p>All rights reserved© 2026 Job Portal</p>
+    <p>Contact: +91 7352037601</p>
+    <p>Email: Mayankkr0411@gmail.com</p>
+    <div class="social-media">
+        <a href="https://www.facebook.com/share/1ERS8XCnag/"><img src="facebook.jpg"></a>
+        <a href="https://x.com/MayankKumar040"><img src="twitter.jpg"></a>
+    </div>
+</footer>
+
+<script>
+
+    /* NAVIGATION */
+    function goHome(){
+        location.reload(); // reload current page
+    }
+
+    function logout(){
+        alert("Logged out successfully");
+        window.location.href = "/html/login.html"; // change path if needed
+    }
+
+    /* JOB DATA */
+    const jobs = [
+    {role:"Software Engineer",company:"Google",location:"Bangalore",salary:"₹25 LPA"},
+    {role:"Frontend Developer",company:"Amazon",location:"Hyderabad",salary:"₹18 LPA"},
+    {role:"Backend Developer",company:"Microsoft",location:"Noida",salary:"₹20 LPA"},
+    {role:"Full Stack Developer",company:"Infosys",location:"Pune",salary:"₹12 LPA"},
+    {role:"Java Developer",company:"TCS",location:"Mumbai",salary:"₹10 LPA"},
+    {role:"Python Developer",company:"Wipro",location:"Chennai",salary:"₹11 LPA"},
+    {role:"Data Scientist",company:"Flipkart",location:"Bangalore",salary:"₹22 LPA"},
+    {role:"AI Engineer",company:"NVIDIA",location:"Remote",salary:"₹30 LPA"},
+    {role:"DevOps Engineer",company:"Accenture",location:"Gurgaon",salary:"₹15 LPA"},
+    {role:"Cloud Engineer",company:"IBM",location:"Delhi",salary:"₹16 LPA"},
+    {role:"Cyber Security",company:"Cisco",location:"Bangalore",salary:"₹21 LPA"},
+    {role:"QA Tester",company:"Capgemini",location:"Pune",salary:"₹8 LPA"},
+    {role:"UI Designer",company:"Adobe",location:"Noida",salary:"₹14 LPA"},
+    {role:"Product Manager",company:"Paytm",location:"Noida",salary:"₹28 LPA"},
+    {role:"HR Manager",company:"Reliance",location:"Mumbai",salary:"₹12 LPA"},
+    {role:"Digital Marketing",company:"Zomato",location:"Delhi",salary:"₹9 LPA"},
+    {role:"Business Analyst",company:"Deloitte",location:"Hyderabad",salary:"₹17 LPA"},
+    {role:"Android Developer",company:"Samsung",location:"Noida",salary:"₹13 LPA"},
+    {role:"iOS Developer",company:"Apple",location:"Remote",salary:"₹35 LPA"},
+    {role:"Mechanical Engineer",company:"L&T",location:"Chennai",salary:"₹9 LPA"}
+    ];
+
+    /* LOAD JOBS */
+    const container = document.getElementById("jobs");
+
+    function loadJobs(){
+        container.innerHTML="";
+        jobs.forEach(j=>{
+            container.innerHTML += `
+            <div class="job-card">
+                <h3 class="job-title">${j.role}</h3>
+                <div class="company-name">${j.company}</div>
+                <div>Location: ${j.location}</div>
+                <div>Salary: ${j.salary}</div>
+                <button onclick="openForm()">Apply Now</button>
+            </div>`;
+        });
+    }
+
+    /* SEARCH */
+    function searchJobs(){
+        let val=document.getElementById("search").value.toLowerCase();
+        let cards=document.getElementsByClassName("job-card");
+
+        for(let i=0;i<cards.length;i++){
+            let text=cards[i].innerText.toLowerCase();
+            cards[i].style.display = text.includes(val) ? "block" : "none";
+        }
+    }
+
+    /* FORM */
+    function openForm(){
+        document.getElementById("popup").classList.add("active");
+    }
+    function closeForm(){
+        document.getElementById("popup").classList.remove("active");
+    }
+    function submitForm(){
+        alert("Application Submitted ✅");
+        closeForm();
+    }
+
+    /* INIT */
+    loadJobs();
+
+</script>
+
+</body>
+</html>
